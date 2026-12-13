@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameForge AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090910;color:#fff;font-family:Arial,sans-serif}
+header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #252535}
+.logo{font-size:23px;font-weight:900;color:#a78bfa}
+.logo span{color:white}
+nav{color:#aaa;font-size:13px}
+main{max-width:1050px;margin:auto;padding:55px 20px}
+.hero{text-align:center}
+.tag{color:#a78bfa;font-size:12px;letter-spacing:2px;font-weight:bold}
+h1{font-size:clamp(36px,7vw,65px);margin:18px 0}
+h1 span{color:#a78bfa}
+.sub{color:#999;font-size:16px;line-height:1.6}
+.panel{background:#151521;border:1px solid #33334b;border-radius:18px;padding:20px;margin:35px auto;max-width:750px}
+textarea{width:100%;height:115px;background:#0d0d17;border:1px solid #38384e;border-radius:12px;padding:15px;color:white;font-size:16px;resize:vertical}
+select{background:#0d0d17;color:#ddd;border:1px solid #38384e;border-radius:9px;padding:12px;margin:12px 8px 12px 0}
+button{background:#8255ed;color:white;border:0;border-radius:10px;padding:14px 20px;font-size:15px;font-weight:bold;cursor:pointer}
+button:active{transform:scale(.98)}
+#create{width:100%;margin-top:8px}
+.examples{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:18px}
+.examples button{background:#1c1b2b;border:1px solid #39364f;color:#c9b9ff;font-size:12px;padding:10px}
+.section{margin-top:55px}
+.section h2{font-size:21px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px}
+.card{background:#151521;border:1px solid #303044;border-radius:14px;padding:18px}
+.card .emoji{font-size:28px}
+.card h3{font-size:15px}
+.card p{color:#999;font-size:12px;line-height:1.5}
+#result{display:none;margin-top:25px;background:#151521;border:1px solid #49406c;border-radius:16px;padding:18px}
+#game{background:#080814;border-radius:12px;width:100%;max-width:600px;display:block;margin:15px auto;touch-action:none}
+.controls{display:flex;justify-content:center;gap:12px;margin:12px}
+.controls button{min-width:65px}
+.small{font-size:12px;color:#999;text-align:center}
+footer{text-align:center;color:#666;padding:35px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">GAMEFORGE <span>AI</span></div>
+ <nav>GAME CREATION STUDIO</nav>
+</header>
+<main>
+ <section class="hero">
+  <div class="tag">YOUR IMAGINATION. YOUR GAME.</div>
+  <h1>Build Games With <span>AI.</span></h1>
+  <p class="sub">Describe the game you imagine. Create worlds, characters and experiences.</p>
+ </section>
+
+ <section class="panel">
+  <h2>What game do you want to create?</h2>
+  <textarea id="prompt" placeholder="Example: Create a realistic basketball career game where I start in high school and work my way to the NBA..."></textarea>
+  <div>
+   <select id="genre">
+    <option>Life Simulator</option>
+    <option>Basketball</option>
+    <option>Open World</option>
+    <option>Business Simulator</option>
+    <option>Adventure</option>
+    <option>Racing</option>
+    <option>Survival</option>
+   </select>
+   <select id="style">
+    <option>Realistic</option>
+    <option>3D</option>
+    <option>2D</option>
+    <option>Pixel Art</option>
+   </select>
+  </div>
+  <button id="create" onclick="createGame()">Create Game Prototype →</button>
+  <div class="examples">
+   <button onclick="example('A realistic basketball career simulator')">🏀 Basketball</button>
+   <button onclick="example('A realistic life simulator with jobs and money')">🏙️ Life Simulator</button>
+   <button onclick="example('An open world survival adventure')">🌎 Open World</button>
+  </div>
+  <p class="small">Prototype mode: AI engine connection is coming next.</p>
+ </section>
+
+ <section id="result">
+  <div class="tag">YOUR GAME PROTOTYPE</div>
+  <h2 id="gameTitle">Your Game</h2>
+  <p id="gameDescription" class="sub"></p>
+  <canvas id="game" width="600" height="300"></canvas>
+  <p class="small">Collect the coins. Use the controls below to move.</p>
+  <div class="controls">
+   <button onclick="move(-1)">←</button>
+   <button onclick="jump()">↑</button>
+   <button onclick="move(1)">→</button>
+  </div>
+  <p id="score" class="small">Coins: 0</p>
+  <button onclick="restart()">Restart Game</button>
+  <button onclick="saveGame()">Save Game</button>
+ </section>
+
+ <section class="section">
+  <h2>Explore Game Categories</h2>
+  <div class="cards">
+   <div class="card"><div class="emoji">🏀</div><h3>Sports Games</h3><p>Create your own sports career.</p></div>
+   <div class="card"><div class="emoji">🏙️</div><h3>Life Simulators</h3><p>Build a life from nothing.</p></div>
+   <div class="card"><div class="emoji">🌎</div><h3>Open Worlds</h3><p>Explore your own worlds.</p></div>
+   <div class="card"><div class="emoji">💼</div><h3>Business Games</h3><p>Build an empire.</p></div>
+  </div>
+ </section>
+
+ <section class="section">
+  <h2>My Saved Games</h2>
+  <div id="saved" class="cards"><p class="small">Your saved games will appear here.</p></div>
+ </section>
+</main>
+<footer>GAMEFORGE AI · CREATE WITHOUT LIMITS</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+function example(text){$("prompt").value=text}
+let player={x:50,y:235,vy:0},coins=[],score=0,ground=245;
+function createGame(){
+ const prompt=$("prompt").value.trim();
+ if(!prompt){alert("Describe your game first!");return}
+ $("result").style.display="block";
+ $("gameTitle").textContent=$("genre").value+" Game";
+ $("gameDescription").textContent=prompt+" — Your playable prototype is ready.";
+ restart();
+ $("result").scrollIntoView({behavior:"smooth"});
+}
+function restart(){
+ player={x:50,y:235,vy:0};score=0;
+ coins=[160,260,360,460,540].map(x=>({x,y:220,got:false}));
+ draw();
+}
+function move(dir){player.x=Math.max(10,Math.min(575,player.x+dir*22));check();draw()}
+function jump(){if(player.y>=235)player.vy=-12;player.vy+=0.7;player.y+=player.vy;if(player.y>235){player.y=235;player.vy=0}check();draw()}
+function check(){
+ coins.forEach(c=>{if(!c.got&&Math.abs(player.x-c.x)<20&&Math.abs(player.y-c.y)<30){c.got=true;score++}});
+ $("score").textContent="Coins: "+score;
+}
+function draw(){
+ const c=$("game"),ctx=c.getContext("2d");
+ ctx.fillStyle="#111127";ctx.fillRect(0,0,600,300);
+ ctx.fillStyle="#242447";ctx.fillRect(0,245,600,55);
+ ctx.fillStyle="#a78bfa";ctx.fillRect(player.x,player.y,25,30);
+ coins.forEach(c=>{if(!c.got){ctx.fillStyle="#ffd45c";ctx.beginPath();ctx.arc(c.x,c.y,9,0,Math.PI*2);ctx.fill()}});
+ ctx.fillStyle="white";ctx.font="14px Arial";ctx.fillText("GAMEFORGE PROTOTYPE",15,25);
+}
+function saveGame(){
+ let list=JSON.parse(localStorage.getItem("gfGames")||"[]");
+ list.push({name:$("gameTitle").textContent,prompt:$("prompt").value});
+ localStorage.setItem("gfGames",JSON.stringify(list));
+ showSaved();alert("Game saved on this device!");
+}
+function showSaved(){
+ let list=JSON.parse(localStorage.getItem("gfGames")||"[]");
+ $("saved").innerHTML=list.length?list.map(g=>`<div class="card"><h3>${escapeHTML(g.name)}</h3><p>${escapeHTML(g.prompt)}</p></div>`).join(""):'<p class="small">Your saved games will appear here.</p>';
+}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+showSaved();
+</script>
+</body>
+</html>
