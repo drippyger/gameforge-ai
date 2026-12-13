@@ -163,6 +163,113 @@ localStorage.setItem('gameforgeIdeas',JSON.stringify(ideas));
 alert('Your idea has been saved!');
 }
 </script>
+  
+<script type="module">
+import { CreateMLCEngine } from "https://esm.run/@mlc-ai/web-llm";
+
+const MODEL = "Llama-3.2-1B-Instruct-q4f16_1-MLC";
+let engine = null;
+let loading = null;
+
+const response = document.getElementById("response");
+
+const status = document.createElement("p");
+status.className = "small center";
+status.textContent = "GAMEFORGE AI ENGINE: READY TO LOAD";
+document.querySelector(".creator").appendChild(status);
+
+function escapeText(text) {
+  return text.replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
+
+async function loadEngine() {
+  if (engine) return engine;
+  if (loading) return loading;
+
+  loading = (async () => {
+    if (!navigator.gpu) {
+      throw new Error(
+        "WebGPU is unavailable. Try a supported browser."
+      );
+    }
+
+    status.textContent = "Loading local AI model...";
+
+    engine = await CreateMLCEngine(MODEL, {
+      initProgressCallback: (progress) => {
+        status.textContent =
+          progress.text || "Downloading AI model...";
+      }
+    });
+
+    status.textContent = "GAMEFORGE AI ENGINE: ONLINE";
+    return engine;
+  })();
+
+  try {
+    return await loading;
+  } catch (error) {
+    loading = null;
+    throw error;
+  }
+}
+
+window.sendPrompt = async function() {
+  const prompt = document.getElementById("prompt").value.trim();
+
+  if (!prompt) {
+    alert("Describe your game first!");
+    return;
+  }
+
+  response.style.display = "block";
+  response.textContent = "Starting GameForge AI...";
+
+  try {
+    const ai = await loadEngine();
+
+    status.textContent = "AI is designing your game...";
+
+    const result = await ai.chat.completions.create({
+      messages: [
+        {
+          role: "system",
+          content:
+            "You are GameForge AI, an expert game designer. " +
+            "Turn user ideas into detailed game designs. " +
+            "Include title, genre, world, characters, gameplay, " +
+            "missions, progression, objectives and player choices. " +
+            "Be creative and specific. This is a game design " +
+            "blueprint, not executable code."
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      temperature: 0.7,
+      max_tokens: 900
+    });
+
+    const answer = result.choices[0].message.content;
+
+    response.innerHTML =
+      '<div class="gold">GAMEFORGE AI GENERATED DESIGN</div>' +
+      '<pre style="white-space:pre-wrap;color:#eee;font:inherit"></pre>';
+
+    response.querySelector("pre").textContent = answer;
+
+    status.textContent = "GAMEFORGE AI: READY";
+  } catch (error) {
+    response.textContent = "Engine error: " + error.message;
+    status.textContent = "AI engine could not start.";
+  }
+};
+</script>
+
 </body>
 </html>
 
