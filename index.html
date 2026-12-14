@@ -1,434 +1,901 @@
 
-<!DOCTYPE html>
+
+<!doctype html>
+
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+<meta name="theme-color" content="#090909">
+
 <title>GameForge AI</title>
+
 <style>
-:root{--gold:#e8b84b;--bg:#090909;--panel:#151515;--muted:#999;--line:#292929}
+
+:root{--bg:#090909;--panel:#171717;--line:#292929;--gold:#d6a928;--white:#eee9df;--muted:#96918a}
+
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--white)}
+
+body{font-family:Georgia,"Times New Roman",serif}
+
 button,input,textarea,select{font:inherit}
+
 button{cursor:pointer}
-header{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px}
-.logo{font-size:21px;font-weight:900;color:var(--gold)}
-.small{color:var(--muted);font-size:12px}
-.wrap{max-width:1050px;margin:auto;padding:22px 16px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-h1,h2,h3{margin-top:0}
-h1{font-size:27px}
-h2{font-size:20px}
+
+.topbar{height:76px;position:sticky;top:0;z-index:5;background:rgba(9,9,9,.97);border-bottom:1px solid #332a15;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+
+.iconbtn{width:42px;height:42px;border:0;background:transparent;color:#ddd;font:28px Arial}
+
+.usage{border:0;border-radius:30px;background:#292929;color:#eee;padding:12px 20px;font-size:18px;white-space:nowrap}
+
+.usage span{color:var(--gold);margin-right:8px}
+
+.shell{max-width:900px;margin:0 auto;padding:24px 18px 130px}
+
+.screen{display:none}
+
+.screen.active{display:block}
+
+h1,h2,h3{font-weight:normal}
+
+h1{font-size:34px}
+
+h2{font-size:25px}
+
 .gold{color:var(--gold)}
-input,textarea,select{width:100%;background:#0c0c0c;border:1px solid #333;color:white;padding:13px;border-radius:9px;margin:7px 0 14px}
-textarea{min-height:110px;resize:vertical}
-label{font-size:13px;color:#bbb}
-.btn{background:var(--gold);color:#111;border:0;border-radius:9px;padding:12px 17px;font-weight:bold}
-.btn.secondary{background:#242424;color:white;border:1px solid #383838}
-.btn.danger{background:#3a1717;color:#ffb5b5}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+.muted{color:var(--muted);font:14px Arial,sans-serif}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0}
+
+label{display:block;color:#c9b36f;font:14px Arial,sans-serif;margin:12px 0 6px}
+
+input,textarea,select{display:block;width:100%;border:1px solid #383838;background:#101010;color:#eee;border-radius:12px;padding:14px;font:16px Arial,sans-serif}
+
+textarea{min-height:135px;resize:vertical}
+
+.btn{border:0;border-radius:12px;padding:14px 18px;background:var(--gold);color:#17130a;font:bold 15px Arial,sans-serif}
+
+.btn.secondary{background:#292929;color:#eee;border:1px solid #444}
+
+.btn.full{width:100%;margin-top:12px}
+
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+
 .row>*{flex:1}
-nav{display:flex;gap:8px}
-nav button{background:transparent;color:#aaa;border:1px solid var(--line);padding:9px 13px;border-radius:8px}
-nav button.active{color:var(--gold);border-color:var(--gold)}
+
+.story{font-size:clamp(23px,4.7vw,32px);line-height:1.62;white-space:pre-wrap;overflow-wrap:anywhere;padding:0 0 18px}
+
+.story p{margin:0 0 28px}
+
+.statbox{background:#171717;border:1px solid #303030;border-radius:22px;padding:20px;margin:18px 0 28px}
+
+.statrow{display:grid;grid-template-columns:minmax(125px,42%) 1fr;gap:12px;padding:8px 0;font-size:clamp(19px,4vw,26px);line-height:1.45}
+
+.statname{color:var(--gold);font-weight:bold;overflow-wrap:anywhere}
+
+.statvalue{color:#e9e4dc;overflow-wrap:anywhere}
+
+.composer{position:fixed;z-index:8;bottom:0;left:0;right:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(9,9,9,.98) 18%);max-width:900px;margin:auto}
+
+.composeinner{display:flex;align-items:center;gap:10px;background:#191919;border:2px solid #292929;border-radius:60px;padding:8px 9px 8px 18px;box-shadow:0 0 0 1px #111}
+
+.composeinner textarea{border:0;background:transparent;resize:none;min-height:42px;max-height:120px;padding:8px 0;margin:0;font:20px Georgia,serif;outline:none}
+
+.send{flex:0 0 54px;width:54px;height:54px;border:0;border-radius:50%;background:#b38b20;color:#17130a;font-size:25px}
+
 .hidden{display:none!important}
-.gamecard{padding:15px;border:1px solid var(--line);border-radius:10px;margin:10px 0;background:#101010}
-.gamecard h3{margin-bottom:6px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.stat{background:#0b0b0b;border:1px solid #292929;padding:12px;border-radius:9px}
-.stat small{display:block;color:#999;margin-bottom:7px}
-.stat strong{font-size:17px;color:var(--gold);overflow-wrap:anywhere}
-.story{white-space:pre-wrap;line-height:1.65;font-size:15px;min-height:120px}
-.message{padding:12px;margin:10px 0;border-radius:9px;line-height:1.5;white-space:pre-wrap}
-.player{background:#252014}
-.ai{background:#101c18;border:1px solid #24372e}
-#status{font-size:12px;color:var(--muted);margin-top:10px}
-#login{max-width:430px;margin:45px auto}
-#login .logo{font-size:28px;margin-bottom:8px}
-footer{text-align:center;color:#666;font-size:11px;padding:25px}
-@media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}.wrap{padding:15px 12px}h1{font-size:23px}}
+
+.gameitem{border:1px solid #333;border-radius:14px;padding:16px;margin:12px 0;background:#141414}
+
+.gameitem h3{margin:0 0 8px;font-size:23px}
+
+.notice{font:13px Arial,sans-serif;color:#aaa;line-height:1.5}
+
+#auth{max-width:500px;margin:45px auto}
+
+#auth input{margin-bottom:12px}
+
+#auth a{color:var(--gold)}
+
+#history{font:14px Arial,sans-serif;color:#aaa;line-height:1.5}
+
+.historyitem{border-top:1px solid #292929;padding:12px 0}
+
+#toast{position:fixed;top:85px;left:50%;transform:translateX(-50%);z-index:20;background:#292929;color:#fff;padding:12px 18px;border-radius:12px;display:none;font:14px Arial,sans-serif;max-width:90%}
+
+@media(max-width:520px){
+
+.topbar{height:68px;padding:0 12px}
+
+.usage{font-size:16px;padding:10px 15px}
+
+.shell{padding:20px 18px 125px}
+
+.story{font-size:25px;line-height:1.7}
+
+.statbox{padding:16px}
+
+.statrow{grid-template-columns:43% 1fr;font-size:20px}
+
+.card{padding:16px}
+
+}
+
 </style>
+
 </head>
+
 <body>
 
-<header>
- <div class="logo">GAMEFORGE AI</div>
- <div id="accountArea" class="small"></div>
-</header>
+<div class="topbar">
 
-<section id="login" class="panel">
- <div class="logo">GAMEFORGE AI</div>
- <p class="small">Create worlds. Build stories. Play your way.</p>
- <h2 id="loginTitle">Create your account</h2>
- <label>Email</label>
- <input id="email" type="email" placeholder="you@example.com" autocomplete="username">
- <label>Password</label>
- <input id="password" type="password" placeholder="At least 6 characters" autocomplete="current-password">
- <button class="btn" id="authButton" style="width:100%">Create account</button>
- <p id="authError" class="small"></p>
- <p class="small" id="authSwitch">Already have an account? <a href="#" id="switchAuth" class="gold">Log in</a></p>
- <p class="small">Local demo accounts only. Your profile and games stay in this browser on this device.</p>
+<button class="iconbtn" id="menuBtn">◫</button>
+
+<button class="usage" id="usageBtn"><span>☆</span><b id="usageText">Local mode</b></button>
+
+<button class="iconbtn" id="libraryBtn">◫</button>
+
+</div>
+
+<div id="toast"></div>
+
+<div id="auth" class="card">
+
+<h1><span class="gold">GAMEFORGE</span> AI</h1>
+
+<h2 id="authHeading">Welcome</h2>
+
+<p class="muted">Sign in on this device to keep your games together.</p>
+
+<label>Email</label>
+
+<input id="email" type="email" placeholder="you@example.com">
+
+<label>Password</label>
+
+<input id="password" type="password" placeholder="At least 6 characters">
+
+<button class="btn full" id="authSubmit">Create local profile</button>
+
+<p class="notice" id="authToggle">Already have a profile? <a href="#" id="toggleAuth">Log in</a></p>
+
+<p class="notice">Local demo profile only. It does not sync between devices.</p>
+
+</div>
+
+<main id="app" class="shell hidden">
+
+<section id="creator" class="screen active">
+
+<h1>Create a <span class="gold">game</span></h1>
+
+<p class="muted">Describe the world you want to play in.</p>
+
+<div class="card">
+
+<label>Game title (optional)</label>
+
+<input id="gameTitleInput" placeholder="e.g. The Life I Build">
+
+<label>Describe your game</label>
+
+<textarea id="gameIdea" placeholder="Create a realistic life simulator. I start at age 18 with $2,000. I can get a job, buy cars, own a home, build businesses, meet people, and shape my future."></textarea>
+
+<div class="row">
+
+<div>
+
+<label>Starting cash</label>
+
+<input id="cashInput" type="number" min="0" value="2000">
+
+</div>
+
+<div>
+
+<label>Genre</label>
+
+<select id="genre">
+
+<option>Realistic life simulation</option>
+
+<option>Business simulation</option>
+
+<option>Sports career</option>
+
+<option>Crime drama</option>
+
+<option>Fantasy adventure</option>
+
+<option>Science fiction</option>
+
+<option>Custom roleplay</option>
+
+</select>
+
+</div>
+
+</div>
+
+<button class="btn full" id="generateBtn">CREATE GAME</button>
+
+<p class="notice" id="createStatus">Create a world, then press PLAY GAME to enter it.</p>
+
+</div>
+
+<div id="createdCard" class="card hidden">
+
+<p class="gold muted">YOUR GAME IS READY</p>
+
+<h2 id="createdTitle"></h2>
+
+<p class="notice">Your world has been created and saved.</p>
+
+<button class="btn full" id="playCreated">▶ PLAY GAME</button>
+
+</div>
+
+<div class="card">
+
+<h2>My games</h2>
+
+<div id="recentGames" class="notice">Your games will appear here.</div>
+
+<button class="btn secondary full" id="viewLibrary">OPEN GAME LIBRARY</button>
+
+</div>
+
 </section>
 
-<div id="app" class="hidden">
- <div class="wrap">
-  <div class="row" style="justify-content:space-between;margin-bottom:18px">
-   <nav>
-    <button class="active" id="creatorTab">Creator</button>
-    <button id="libraryTab">My Games</button>
-   </nav>
-   <button class="btn secondary" id="logout">Log out</button>
-  </div>
+<section id="library" class="screen">
 
-  <section id="creator">
-   <div class="panel">
-    <h1>Create your <span class="gold">world.</span></h1>
-    <p class="small">Describe any game. Your imagination sets the rules.</p>
-    <label>What game do you want to create?</label>
-    <textarea id="idea" placeholder="Example: Create a realistic life simulator. I start with $2,000, live in a city, get a job, build a business, buy cars, meet people, and make my own decisions."></textarea>
-    <div class="row">
-     <div>
-      <label>Starting money ($)</label>
-      <input id="startingMoney" type="number" value="2000" min="0">
-     </div>
-     <div>
-      <label>World style</label>
-      <select id="style">
-       <option>Realistic</option><option>Open world</option><option>Career simulation</option><option>Sports career</option><option>Business simulation</option><option>Crime drama</option><option>Fantasy</option><option>Custom</option>
-      </select>
-     </div>
-    </div>
-    <button class="btn" id="createGame">Generate my game</button>
-    <button class="btn secondary" id="loadAI">Load local AI</button>
-    <div id="status">AI is not loaded yet.</div>
-   </div>
-   <div class="panel">
-    <h2>How to play</h2>
-    <p class="small">Once your world is created, type anything your character wants to do. There are no preset action choices. The story and stats respond to your decisions.</p>
-   </div>
-  </section>
+<h1>My <span class="gold">games</span></h1>
 
-  <section id="library" class="hidden">
-   <h1>My <span class="gold">Games</span></h1>
-   <div id="gameList"></div>
-  </section>
+<div id="gamesList"></div>
 
-  <section id="play" class="hidden">
-   <div class="row">
-    <div><h1 id="gameTitle">Your Game</h1><p class="small" id="gameSubtitle"></p></div>
-    <button class="btn secondary" id="backLibrary" style="flex:0 0 auto">My Games</button>
-   </div>
-   <div class="panel">
-    <h2>Player Stats</h2>
-    <div class="stats" id="stats"></div>
-   </div>
-   <div class="panel">
-    <h2>World</h2>
-    <div id="story" class="story"></div>
-   </div>
-   <div class="panel">
-    <h2>Your next move</h2>
-    <textarea id="action" placeholder="Type anything you want to do..."></textarea>
-    <button class="btn" id="sendAction">Send action</button>
-    <p class="small" id="gameStatus">Your progress saves automatically on this device.</p>
-   </div>
-   <div class="panel">
-    <h2>Game History</h2>
-    <div id="history"></div>
-   </div>
-  </section>
- </div>
+<button class="btn secondary full" id="backCreator">BACK TO CREATOR</button>
+
+</section>
+
+<section id="play" class="screen">
+
+<h1 id="playTitle" class="hidden"></h1>
+
+<div id="story" class="story"></div>
+
+<div class="statbox"><div id="stats"></div></div>
+
+<div class="card">
+
+<h2>Game history</h2>
+
+<div id="history"></div>
+
+<button class="btn secondary" id="saveGame">SAVE GAME</button>
+
+<button class="btn secondary" id="leaveGame">MY GAMES</button>
+
 </div>
-<footer>GAMEFORGE AI · Create your own universe</footer>
 
-<script type="module">
-import { CreateMLCEngine } from "https://esm.run/@mlc-ai/web-llm";
+</section>
 
-const MODEL = "Llama-3.2-1B-Instruct-q4f16_1-MLC";
-const $ = id => document.getElementById(id);
-let engine = null;
-let currentUser = null;
-let currentGame = null;
-let loginMode = "signup";
-let busy = false;
+</main>
 
-const read = (key, fallback) => {
- try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
- catch { return fallback; }
-};
-const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
-const accountKey = email => "gf_user_" + email.toLowerCase();
-const gameKey = email => "gf_games_" + email.toLowerCase();
+<div id="composer" class="composer hidden">
 
-function setStatus(message){ $("status").textContent = message; }
-function setGameStatus(message){ $("gameStatus").textContent = message; }
+<div class="composeinner">
+
+<textarea id="playerAction" rows="1" placeholder="Describe your action..."></textarea>
+
+<button class="send" id="sendAction">➤</button>
+
+</div>
+
+</div>
+
+<script>
+
+(()=>{
+
+"use strict";
+
+const $=id=>document.getElementById(id);
+
+const KEY="gameforge_local_v2";
+
+let profile=null;
+
+let games=[];
+
+let active=null;
+
+let authMode="signup";
+
+let busy=false;
+
+let lastCreated=null;
+
+function toast(s){
+
+$("toast").textContent=s;
+
+$("toast").style.display="block";
+
+clearTimeout(toast.t);
+
+toast.t=setTimeout(()=>$("toast").style.display="none",2600);
+
+}
+
+function load(){
+
+try{return JSON.parse(localStorage.getItem(KEY)||"{}")}
+
+catch{return {}}
+
+}
+
+function persist(){
+
+const d=load();
+
+d[profile]={games};
+
+localStorage.setItem(KEY,JSON.stringify(d));
+
+}
+
+function esc(s){
+
+return String(s??"").replace(/[&<>"']/g,c=>({
+
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+
+}[c]));
+
+}
+
+function screen(name){
+
+document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));
+
+$(name).classList.add("active");
+
+$("composer").classList.toggle("hidden",name!=="play");
+
+window.scrollTo(0,0);
+
+}
 
 function showApp(){
- $("login").classList.add("hidden");
- $("app").classList.remove("hidden");
- $("accountArea").textContent = currentUser;
- showTab("creator");
- renderLibrary();
-}
-function showLogin(){
- $("app").classList.add("hidden");
- $("login").classList.remove("hidden");
- $("accountArea").textContent = "";
-}
-function showTab(tab){
- $("creator").classList.toggle("hidden",tab!=="creator");
- $("library").classList.toggle("hidden",tab!=="library");
- $("play").classList.add("hidden");
- $("creatorTab").classList.toggle("active",tab==="creator");
- $("libraryTab").classList.toggle("active",tab==="library");
-}
-function getGames(){return read(gameKey(currentUser),[]);}
-function saveGames(games){write(gameKey(currentUser),games);}
-function saveCurrentGame(){
- if(!currentGame)return;
- currentGame.updatedAt=Date.now();
- const games=getGames();
- const index=games.findIndex(g=>g.id===currentGame.id);
- if(index>=0)games[index]=currentGame; else games.unshift(currentGame);
- saveGames(games);
-}
-async function hashPassword(password,salt){
- const data=new TextEncoder().encode(salt+password);
- const hash=await crypto.subtle.digest("SHA-256",data);
- return [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,"0")).join("");
-}
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+$("auth").classList.add("hidden");
+
+$("app").classList.remove("hidden");
+
+renderRecent();
+
+screen("creator");
+
 }
 
-$("switchAuth").onclick=e=>{
- e.preventDefault();
- loginMode=loginMode==="signup"?"login":"signup";
- $("loginTitle").textContent=loginMode==="signup"?"Create your account":"Welcome back";
- $("authButton").textContent=loginMode==="signup"?"Create account":"Log in";
- $("authSwitch").innerHTML=loginMode==="signup"
- ? 'Already have an account? <a href="#" id="switchAuth" class="gold">Log in</a>'
- : 'Need an account? <a href="#" id="switchAuth" class="gold">Sign up</a>';
- $("switchAuth").onclick=arguments.callee;
+function authSubmit(){
+
+const email=$("email").value.trim().toLowerCase();
+
+const pass=$("password").value;
+
+if(!email.includes("@")||pass.length<6){
+
+toast("Enter a valid email and password of at least 6 characters.");
+
+return;
+
+}
+
+const d=load();
+
+d.accounts=d.accounts||{};
+
+if(authMode==="signup"){
+
+if(d.accounts[email]){
+
+toast("Profile already exists on this device.");
+
+return;
+
+}
+
+d.accounts[email]={pass};
+
+d[email]={games:[]};
+
+}
+
+else if(!d.accounts[email]||d.accounts[email].pass!==pass){
+
+toast("Email or password is incorrect.");
+
+return;
+
+}
+
+localStorage.setItem(KEY,JSON.stringify(d));
+
+profile=email;
+
+localStorage.setItem("gf_profile_v2",email);
+
+games=d[email]?.games||[];
+
+showApp();
+
+}
+
+$("authSubmit").onclick=authSubmit;
+
+function bindAuthToggle(){
+
+$("toggleAuth").onclick=e=>{
+
+e.preventDefault();
+
+authMode=authMode==="signup"?"login":"signup";
+
+$("authHeading").textContent=authMode==="signup"?"Welcome":"Log in";
+
+$("authSubmit").textContent=authMode==="signup"?"Create local profile":"Log in";
+
+$("authToggle").innerHTML=authMode==="signup"
+
+?'Already have a profile? <a href="#" id="toggleAuth">Log in</a>'
+
+:'New here? <a href="#" id="toggleAuth">Create a profile</a>';
+
+bindAuthToggle();
+
 };
 
-$("authButton").onclick=async()=>{
- const email=$("email").value.trim().toLowerCase();
- const password=$("password").value;
- $("authError").textContent="";
- if(!email.includes("@")||password.length<6){
-  $("authError").textContent="Enter a valid email and a password with at least 6 characters.";
-  return;
- }
- try{
-  const key=accountKey(email);
-  let account=read(key,null);
-  if(loginMode==="signup"){
-   if(account){$("authError").textContent="An account with that email already exists on this device.";return;}
-   const salt=crypto.randomUUID();
-   account={salt,hash:await hashPassword(password,salt)};
-   write(key,account);
-  }else{
-   if(!account||account.hash!==await hashPassword(password,account.salt)){
-    $("authError").textContent="Email or password is incorrect.";return;
-   }
-  }
-  currentUser=email;
-  showApp();
- }catch(e){$("authError").textContent="Your browser could not create the local account. Try another browser.";}
+}
+
+bindAuthToggle();
+
+function statDefaults(cash){
+
+return {
+
+Age:"18",
+
+Cash:"$"+Number(cash).toLocaleString(),
+
+Bank:"$0",
+
+Job:"Unemployed",
+
+Housing:"None",
+
+Vehicle:"None",
+
+Career:"Starting out",
+
+Relationships:"None yet"
+
 };
 
-$("logout").onclick=()=>{currentUser=null;currentGame=null;showLogin();};
-$("creatorTab").onclick=()=>showTab("creator");
-$("libraryTab").onclick=()=>{renderLibrary();showTab("library");};
-$("backLibrary").onclick=()=>{renderLibrary();showTab("library");};
+}
 
-$("loadAI").onclick=async()=>{
- if(engine){setStatus("Local AI is ready.");return;}
- if(!navigator.gpu){setStatus("This browser or device does not support WebGPU. Try a compatible desktop browser.");return;}
- try{
-  $("loadAI").disabled=true;
-  setStatus("Downloading AI model. This may take a while and uses device storage...");
-  engine=await CreateMLCEngine(MODEL,{
-   initProgressCallback:p=>setStatus(p.text||"Loading model...")
-  });
-  setStatus("Local AI is ready. You can create and play.");
- }catch(e){
-  console.error(e);
-  setStatus("AI could not load. Check your browser, available storage, and internet connection, then try again.");
- }finally{$("loadAI").disabled=false;}
+function createGame(){
+
+const idea=$("gameIdea").value.trim();
+
+if(!idea){
+
+toast("Describe the game first.");
+
+return;
+
+}
+
+const cash=Math.max(0,Number($("cashInput").value)||0);
+
+const genre=$("genre").value;
+
+const title=$("gameTitleInput").value.trim()
+
+||idea.split(/[.!?]/)[0].slice(0,48)
+
+||"Untitled World";
+
+const opening=`Your story begins now.
+
+${idea}
+
+You are 18 years old, with $${cash.toLocaleString()} in starting cash. The world is open, and your decisions will shape what happens next. Take a moment to look around and decide what you want to do first.`;
+
+active={
+
+id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+
+title,idea,genre,
+
+story:opening,
+
+stats:statDefaults(cash),
+
+history:[{who:"World",text:opening}],
+
+created:Date.now(),
+
+updated:Date.now()
+
 };
 
-async function askAI(messages){
- if(!engine)throw new Error("Load the local AI first.");
- const result=await engine.chat.completions.create({
-  messages,
-  temperature:0.8,
-  max_tokens:900
- });
- return result.choices?.[0]?.message?.content||"The world is waiting. Try again.";
+games.unshift(active);
+
+persist();
+
+lastCreated=active;
+
+$("createdTitle").textContent=title;
+
+$("createdCard").classList.remove("hidden");
+
+$("createStatus").textContent="Game created and saved. Press PLAY GAME to begin.";
+
+renderRecent();
+
+toast("Game created!");
+
 }
-function parseAI(raw){
- const cleaned=raw.replace(/```json|```/g,"").trim();
- const start=cleaned.indexOf("{");
- const end=cleaned.lastIndexOf("}");
- if(start>=0&&end>start){
-  try{return JSON.parse(cleaned.slice(start,end+1));}catch{}
- }
- return {story:raw,stats:{}};
+
+function playGame(g){
+
+active=g;
+
+renderGame();
+
+screen("play");
+
 }
-function defaultStats(money){
- return {
-  Age:"18",Cash:"$"+Number(money||0).toLocaleString(),
-  Bank:"$0",Job:"Unemployed",Housing:"None",
-  Vehicle:"None",Career:"Starting out",
-  "Monthly income":"$0","Monthly expenses":"$0",
-  "Instagram followers":"0","Cash App":"$0",
-  "Second account followers":"0"
- };
-}
-function normalizeStats(oldStats,newStats){
- const result={...oldStats};
- if(newStats&&typeof newStats==="object"){
-  for(const key of Object.keys(result)){
-   if(newStats[key]!==undefined)result[key]=String(newStats[key]).slice(0,80);
-  }
-  for(const [key,value] of Object.entries(newStats)){
-   if(!(key in result)&&Object.keys(result).length<30)result[key]=String(value).slice(0,80);
-  }
- }
- return result;
-}
+
 function renderStats(){
- $("stats").innerHTML=Object.entries(currentGame.stats).map(([k,v])=>
-  `<div class="stat"><small>${escapeHTML(k)}</small><strong>${escapeHTML(v)}</strong></div>`
- ).join("");
-}
-function renderHistory(){
- $("history").innerHTML=currentGame.history.slice(-30).map(item=>
-  `<div class="message ${item.role==="player"?"player":"ai"}"><b>${item.role==="player"?"You":"World"}</b><br>${escapeHTML(item.text)}</div>`
- ).join("");
-}
-function openGame(game){
- currentGame=game;
- $("gameTitle").textContent=game.title;
- $("gameSubtitle").textContent=game.style+" · Your world";
- $("story").textContent=game.story||"Your story begins here.";
- renderStats();
- renderHistory();
- $("creator").classList.add("hidden");
- $("library").classList.add("hidden");
- $("play").classList.remove("hidden");
-}
-function renderLibrary(){
- const games=getGames();
- $("gameList").innerHTML=games.length?games.map(g=>`
-  <div class="gamecard">
-   <h3>${escapeHTML(g.title)}</h3>
-   <p class="small">${escapeHTML(g.style)} · Last played ${new Date(g.updatedAt||Date.now()).toLocaleDateString()}</p>
-   <p>${escapeHTML(g.idea.slice(0,150))}</p>
-   <div class="row">
-    <button class="btn openGame" data-id="${g.id}">Continue</button>
-    <button class="btn danger deleteGame" data-id="${g.id}">Delete</button>
-   </div>
-  </div>`).join(""):'<div class="panel small">You have no games yet. Create your first world in Creator.</div>';
- document.querySelectorAll(".openGame").forEach(b=>b.onclick=()=>{
-  const game=getGames().find(g=>g.id===b.dataset.id);
-  if(game)openGame(game);
- });
- document.querySelectorAll(".deleteGame").forEach(b=>b.onclick=()=>{
-  if(!confirm("Delete this game permanently from this browser?"))return;
-  saveGames(getGames().filter(g=>g.id!==b.dataset.id));
-  renderLibrary();
- });
+
+$("stats").innerHTML=Object.entries(active.stats)
+
+.map(([k,v])=>`<div class="statrow"><div class="statname">${esc(k)}:</div><div class="statvalue">${esc(v)}</div></div>`)
+
+.join("");
+
 }
 
-$("createGame").onclick=async()=>{
- if(busy)return;
- const idea=$("idea").value.trim();
- if(!idea){setStatus("Describe the game you want to create first.");return;}
- if(!engine){setStatus("Tap Load local AI first.");return;}
- busy=true;$("createGame").disabled=true;
- setStatus("Creating your world...");
- try{
-  const money=Math.max(0,Number($("startingMoney").value)||0);
-  const style=$("style").value;
-  const stats=defaultStats(money);
-  const prompt=`You are the game master for a detailed, realistic, text-based interactive game.
-Create the opening scene for this game idea: ${idea}
-Style: ${style}. Starting cash: $${money}.
-The player controls their character by typing any action in natural language. Never give multiple-choice action menus.
-Return ONLY valid JSON with this exact shape:
-{"title":"short game title","story":"immersive opening scene, with a clear situation and room for the player to act","stats":{"Age":"18","Cash":"$${money}","Bank":"$0","Job":"Unemployed","Housing":"None","Vehicle":"None","Career":"Starting out","Monthly income":"$0","Monthly expenses":"$0","Instagram followers":"0","Cash App":"$0","Second account followers":"0"}}
-Keep the starting money accurate. Do not invent a list of choices.`;
-  const raw=await askAI([{role:"system",content:"You create playable text-based games. Follow the requested JSON format."},{role:"user",content:prompt}]);
-  const data=parseAI(raw);
-  const title=String(data.title||"My New World").slice(0,70);
-  currentGame={
-   id:crypto.randomUUID(),title,idea,style,story:String(data.story||raw),
-   stats:normalizeStats(stats,data.stats),
-   history:[{role:"assistant",text:String(data.story||raw)}],
-   updatedAt:Date.now()
-  };
-  saveCurrentGame();
-  openGame(currentGame);
- }catch(e){setStatus("Could not create the game. "+e.message);}
- finally{busy=false;$("createGame").disabled=false;}
+function renderGame(){
+
+$("playTitle").textContent=active.title;
+
+$("story").innerHTML=active.story
+
+.split(/\n\n+/)
+
+.map(p=>`<p>${esc(p)}</p>`)
+
+.join("");
+
+renderStats();
+
+$("history").innerHTML=active.history.slice(-8)
+
+.map(h=>`<div class="historyitem"><b>${esc(h.who)}:</b> ${esc(h.text.slice(0,300))}</div>`)
+
+.join("");
+
+}
+
+function renderRecent(){
+
+const recent=games.slice(0,3);
+
+$("recentGames").innerHTML=recent.length
+
+?recent.map(g=>`
+
+<div class="gameitem">
+
+<b>${esc(g.title)}</b><br>
+
+<span class="muted">${esc(g.genre)}</span><br>
+
+<button class="btn secondary" data-open="${g.id}">PLAY GAME</button>
+
+</div>`).join("")
+
+:"No games created yet.";
+
+document.querySelectorAll("[data-open]").forEach(b=>{
+
+b.onclick=()=>{
+
+const g=games.find(x=>x.id===b.dataset.open);
+
+if(g)playGame(g);
+
 };
 
-$("sendAction").onclick=async()=>{
- if(busy||!currentGame)return;
- const action=$("action").value.trim();
- if(!action)return;
- if(!engine){setGameStatus("Load local AI from the Creator page first.");return;}
- busy=true;$("sendAction").disabled=true;
- $("action").value="";
- currentGame.history.push({role:"player",text:action});
- setGameStatus("The world is responding...");
- try{
-  const recent=currentGame.history.slice(-12).map(h=>({
-   role:h.role==="player"?"user":"assistant",content:h.text
-  }));
-  const system=`You are the persistent game master for "${currentGame.title}".
-Game premise: ${currentGame.idea}
-World style: ${currentGame.style}
-Current player stats (source of truth): ${JSON.stringify(currentGame.stats)}
-Continue the world naturally in response to the player's latest action.
-The player can attempt ANY action in free text. Never show menus or numbered choices.
-Keep continuity with all recent events. Be realistic about money, time, consequences, jobs, relationships, possessions, and injuries if relevant.
-Do not arbitrarily give the player money or possessions. Apply realistic changes to stats only when justified by events.
-Return ONLY valid JSON:
-{"story":"the next scene and consequences","stats":{...all current stat fields, updated where appropriate}}
-Include all existing stat fields. Preserve values that did not change.`;
-  const raw=await askAI([{role:"system",content:system},...recent]);
-  const data=parseAI(raw);
-  const story=String(data.story||raw);
-  currentGame.story=story;
-  currentGame.stats=normalizeStats(currentGame.stats,data.stats);
-  currentGame.history.push({role:"assistant",text:story});
-  saveCurrentGame();
-  $("story").textContent=story;
-  renderStats();renderHistory();
-  setGameStatus("Saved automatically on this device.");
- }catch(e){
-  currentGame.history.pop();
-  currentGame.history.pop();
-  $("action").value=action;
-  setGameStatus("Could not continue: "+e.message);
- }finally{
-  busy=false;$("sendAction").disabled=false;
- }
-};
-$("action").addEventListener("keydown",e=>{
- if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("sendAction").click();}
 });
 
-const savedEmail=localStorage.getItem("gf_last_user");
-if(savedEmail&&read(accountKey(savedEmail),null)){
- currentUser=savedEmail;
- showApp();
 }
+
+function renderLibrary(){
+
+$("gamesList").innerHTML=games.length
+
+?games.map(g=>`
+
+<div class="gameitem">
+
+<h3>${esc(g.title)}</h3>
+
+<p class="muted">${esc(g.genre)} · Saved on this device</p>
+
+<button class="btn" data-open="${g.id}">▶ PLAY GAME</button>
+
+<button class="btn secondary" data-delete="${g.id}">DELETE</button>
+
+</div>`).join("")
+
+:"<p class='notice'>No saved games yet.</p>";
+
+document.querySelectorAll("[data-open]").forEach(b=>{
+
+b.onclick=()=>{
+
+const g=games.find(x=>x.id===b.dataset.open);
+
+if(g)playGame(g);
+
+};
+
+});
+
+document.querySelectorAll("[data-delete]").forEach(b=>{
+
+b.onclick=()=>{
+
+if(confirm("Delete this game from this device?")){
+
+games=games.filter(g=>g.id!==b.dataset.delete);
+
+persist();
+
+renderLibrary();
+
+renderRecent();
+
+}
+
+};
+
+});
+
+}
+
+function updateStatsFromText(text){
+
+const cash=active.stats.Cash||"$0";
+
+const cashMatch=text.match(
+
+/(?:spend|pay|costs?|buy|purchase)[^$]{0,35}\$(\d[\d,]*)/i
+
+);
+
+if(cashMatch){
+
+const amount=Number(cashMatch[1].replace(/,/g,""));
+
+const current=Number(cash.replace(/[^\d.-]/g,""))||0;
+
+if(/spend|pay|buy|purchase/i.test(text)){
+
+active.stats.Cash="$"+Math.max(0,current-amount).toLocaleString();
+
+}
+
+}
+
+if(/\b(get|got|hired|hire)\b.*\b(job|work|position)\b/i.test(text))
+
+active.stats.Job="Employed (details in story)";
+
+if(/\b(rent|lease|apartment)\b/i.test(text))
+
+active.stats.Housing="Rental (details in story)";
+
+}
+
+function localNarrative(action){
+
+const low=action.trim().toLowerCase();
+
+let response;
+
+if(/\b(job|work|hire|interview|career)\b/.test(low)){
+
+response="You take the first step toward making it happen. After asking around and introducing yourself, you find someone willing to hear you out. They explain what the opportunity involves, what it pays, and what they expect from you. You have a real decision to make, and the next move is yours.";
+
+}
+
+else if(/\b(buy|purchase|car|house|home|apartment|rent)\b/.test(low)){
+
+response="You start looking at the options available to you. You compare the price, ongoing costs, and what this choice would mean for your finances. Nothing is finalized until the details are clear. The opportunity is in front of you, and you can decide how to proceed.";
+
+}
+
+else if(/\b(talk|meet|call|text|friend|date|relationship)\b/.test(low)){
+
+response="You make contact and the conversation develops naturally. The other person responds to what you say, and their reaction gives you a better sense of where things stand. What happens next will depend on how you handle the interaction.";
+
+}
+
+else{
+
+response="You go ahead with your plan. The world responds to your decision, and the situation begins to develop around you. You notice new details, weigh the consequences, and have a chance to decide what matters most. Your action is now part of the story.";
+
+}
+
+response+="\n\n[Local demo story engine: this prototype does not yet connect to a generative AI model. Your game and history are saved on this device.]";
+
+return response;
+
+}
+
+async function sendAction(){
+
+if(busy||!active)return;
+
+const action=$("playerAction").value.trim();
+
+if(!action)return;
+
+busy=true;
+
+$("sendAction").disabled=true;
+
+$("playerAction").value="";
+
+active.history.push({who:"You",text:action});
+
+const response=localNarrative(action);
+
+updateStatsFromText(action);
+
+active.story=response;
+
+active.history.push({who:"World",text:response});
+
+active.updated=Date.now();
+
+const i=games.findIndex(g=>g.id===active.id);
+
+if(i>=0)games[i]=active;
+
+persist();
+
+renderGame();
+
+$("sendAction").disabled=false;
+
+busy=false;
+
+window.scrollTo({top:0,behavior:"smooth"});
+
+}
+
+$("generateBtn").onclick=createGame;
+
+$("playCreated").onclick=()=>lastCreated&&playGame(lastCreated);
+
+$("sendAction").onclick=sendAction;
+
+$("playerAction").addEventListener("keydown",e=>{
+
+if(e.key==="Enter"&&!e.shiftKey){
+
+e.preventDefault();
+
+sendAction();
+
+}
+
+});
+
+$("viewLibrary").onclick=()=>{
+
+renderLibrary();
+
+screen("library");
+
+};
+
+$("libraryBtn").onclick=()=>{
+
+if(!profile){toast("Sign in first.");return}
+
+renderLibrary();
+
+screen("library");
+
+};
+
+$("menuBtn").onclick=()=>{
+
+if(!profile){toast("Sign in first.");return}
+
+screen("creator");
+
+};
+
+$("backCreator").onclick=()=>screen("creator");
+
+$("leaveGame").onclick=()=>{
+
+renderLibrary();
+
+screen("library");
+
+};
+
+$("saveGame").onclick=()=>{
+
+if(active){
+
+const i=games.findIndex(g=>g.id===active.id);
+
+if(i>=0)games[i]=active;
+
+persist();
+
+toast("Game saved on this device.");
+
+}
+
+};
+
+$("usageBtn").onclick=()=>{
+
+toast("Local demo mode — no usage meter in this prototype.");
+
+};
+
+const remembered=localStorage.getItem("gf_profile_v2");
+
+if(remembered){
+
+const d=load();
+
+if(d.accounts&&d.accounts[remembered]){
+
+profile=remembered;
+
+games=d[profile]?.games||[];
+
+showApp();
+
+}
+
+}
+
+})();
+
 </script>
+
 </body>
+
 </html>
